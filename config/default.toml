@@ -1,0 +1,119 @@
+# Speed: registers that never leave a function become local variables, which the compiler can keep in
+# real CPU registers instead of memory. The few functions that do share such registers are listed in
+# share_registers.toml.
+skip_lr = true
+ctr_as_local = true
+xer_as_local = true
+reserved_as_local = true
+cr_as_local = true
+non_argument_as_local = true
+non_volatile_as_local = true
+
+# Codegen settings and fixes for Legends of WrestleMania's default.xex (included from
+# legends_manifest.toml [entrypoint]). Built 2009-01-08, XDK 2.0.7978.
+
+[functions]
+# Branch targets analysis left outside any function (codegen UnresolvedCall).
+0x82627300 = {}
+0x82653070 = {}
+0x825FA724 = {}
+
+# D3D's SynchronizeToPresentationInterval (sub_821D0310) just loaded the present interval
+# (device+13596) into r11; logged.
+[[midasm_hook]]
+name = "SvrPresentIntervalHook"
+address = 0x821D03C0
+registers = ["r11"]
+after_instruction = true
+
+# Frame-rate mode (src/fps_hooks.cpp): with --svr_60fps the game stays in its 60 fps mode.
+# SetFrameRate(fps): r3 = requested rate; 30/25 become 60/50.
+[[midasm_hook]]
+name = "SvrSetFrameRateHook"
+address = 0x8235DFC0
+registers = ["r3"]
+
+# "Drop to 30 fps mode": skipped (returns immediately) when the hook returns true.
+[[midasm_hook]]
+name = "SvrSkip30ModeHook"
+address = 0x8235E160
+registers = []
+return_on_true = true
+
+# "Back to 60 fps mode" (sub_8235E200): logged.
+[[midasm_hook]]
+name = "SvrBackTo60Hook"
+address = 0x8235E200
+registers = []
+
+# The game's swap function (sub_821D07E8) about to call VdSwap: once per presented frame.
+# src/fps_hooks.cpp counts frames for the on-screen FPS counter (F2).
+[[midasm_hook]]
+name = "SvrFrameSwapHook"
+address = 0x821D0A4C
+registers = []
+
+# Loading: the loader's per-frame time slice (src/loading_hooks.cpp). At the budget compare in
+# sub_8235E9B8, f13 = budget in ms; raised to svr_load_slice_ms.
+[[midasm_hook]]
+name = "SvrLoaderBudgetHook"
+address = 0x8235E9F8
+registers = ["f13"]
+
+# Wide and tall screens (src/widescreen.cpp): the camera setup (sub_82375DF8) about to build the
+# projection (bl sub_823758F8), f1 = field of view, f2 = aspect.
+[[midasm_hook]]
+name = "SvrCameraAspectHook"
+address = 0x82375E48
+registers = ["f1", "f2"]
+
+# The movie player's background loader (sub_82654A40) about to start its loop over: it rests a moment
+# (src/movie_loader.cpp), so a movie filling its buffer doesn't keep a processor core busy.
+[[midasm_hook]]
+name = "SvrMovieLoaderTurnHook"
+address = 0x82654BAC
+registers = []
+
+# Skip intros (src/skip_intros.cpp). The legal screen's shown state (sub_822E1A48): r11 = frames
+# shown so far; a value past its 300-frame minimum lets it leave once loading is done.
+[[midasm_hook]]
+name = "SvrSkipIntrosLegalHook"
+address = 0x822E1A60
+registers = ["r11"]
+
+# The logo scene's create function (sub_822E16A0, movies\logo.bik): true returns r3 = 0 (no scene;
+# the sequencer goes on to the title screen).
+[[midasm_hook]]
+name = "SvrSkipIntrosLogoHook"
+address = 0x822E16A0
+registers = ["r3"]
+return_on_true = true
+
+# Unlock everything (src/unlock_all.cpp): the check of item N (sub_8243B4C0) has just read the item's
+# byte into r3 (r31 = the item).
+[[midasm_hook]]
+name = "SvrUnlockAllHook"
+address = 0x8243B4F0
+registers = ["r3", "r31"]
+after_instruction = true
+
+# The three superstars that are earned (sub_8243B780), past the check that the superstar exists: true
+# jumps to where it answers "available" (r30 = 1).
+[[midasm_hook]]
+name = "SvrUnlockAllOn"
+address = 0x8243B7B4
+jump_address_on_true = 0x8243B804
+
+# The Vibration option is kept (src/vibration_setting.cpp): after the profile is fetched, before the
+# console profile's answer (r27) is stored over player r30's setting (sub_8238A640).
+[[midasm_hook]]
+name = "SvrKeepVibrationHook"
+address = 0x8238B018
+registers = ["r3", "r27", "r30"]
+
+# Text entry (Create a Legend's name...): sub_823A6920 has just looked for a keyboard to read, as it
+# does every frame the entry is open. src/text_entry.cpp: on the Steam Deck, keys aren't controller buttons then.
+[[midasm_hook]]
+name = "SvrTextEntryPollHook"
+address = 0x823A693C
+registers = []
