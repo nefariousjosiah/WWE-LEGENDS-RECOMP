@@ -97,8 +97,8 @@ mnk_mode = true
 # Internal resolution: 0 = auto (1440p on 1080p/1440p screens, 4K on 4K screens, 720p on
 # Steam Deck and built-in laptop graphics), 1 = 720p (original), 2 = 1440p, 3 = 4K, 6 = 8K, or a height: 480, 1080.
 svr_render_scale = 0
-# Screen shape: 5 = the game's 16:9 (thin bars on 16:10 screens such as the Steam Deck),
-# 6 = stretch to fill.
+# Screen shape: 5 = auto (the shape of your screen or window, no black bars), 0 = 16:9 (original),
+# 2 = 16:10, 3 = 21:9, 4 = 32:9, 6 = stretch to fill.
 bd_aspect_ratio = 5
 # The game's own edge-blur filter (the console's anti-aliasing): false keeps the image sharp,
 # true restores the original, softer look.

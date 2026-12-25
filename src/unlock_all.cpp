@@ -9,6 +9,10 @@
 // With the setting on, both answer "unlocked"; the hooks write nothing to the profile. But the
 // game's reward code only unlocks an item when the check says it is locked, so rewards earned with
 // the setting on aren't recorded (the settings menu warns about it).
+//
+// Item 21 isn't a reward: it says SvR 2009's superstars have been imported. The import skips its
+// work when it is set, and the lists that go on after the legends count on those superstars being
+// there. So the setting leaves it alone.
 
 #include <rex/cvar.h>
 #include <rex/ppc.h>
@@ -24,6 +28,7 @@ REXCVAR_DEFINE_BOOL(svr_unlock_all, false, "SvR",
 namespace {
 constexpr uint32_t kRewards = 0x82B5A738;
 constexpr uint32_t kItemCount = 22;  // sub_8243B4C0 and the loop in sub_8243B5A0 stop here
+constexpr uint32_t kImported2009 = 21;
 
 const uint8_t* Guest(uint32_t va) {
   auto* rt = rex::Runtime::instance();
@@ -36,7 +41,7 @@ uint32_t GuestU32(uint32_t va) {
 }
 
 bool CanUnlock(uint32_t item) {
-  if (item >= kItemCount) {
+  if (item >= kItemCount || item == kImported2009) {
     return false;
   }
   const uint32_t rewards = GuestU32(kRewards);

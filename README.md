@@ -11,7 +11,7 @@ run well on today's hardware. Mods are up to you ([Mods](#mods)).
 > of WrestleMania disc, USA or Europe. None of the disc's files are in this project or its downloads, and it does not condone
 > piracy: please buy the game.
 >
-> **Version 0.1.2, still an early version.** It's tested on Windows; the Steam Deck and Linux use the same
+> **Version 0.1.3, still an early version.** It's tested on Windows; the Steam Deck and Linux use the same
 > setup as the SvR ports but aren't tested with this game yet. Run into a problem?
 > [Open an issue](https://github.com/nefariousjosiah/WWE-LEGENDS-RECOMP/issues) with `game.log` from
 > the game's folder, your graphics card and a screenshot.
@@ -90,7 +90,8 @@ the same, in any of the five languages.
   commentary is English only). Pick one and press A twice to restart straight into it.
 - **Unlock everything:** every legend, attire, arena and match type is available, as if earned.
   Best treated as permanent: switching it off brings back your own progress, but rewards you earn
-  while it's on may not be saved.
+  while it's on may not be saved. SvR 2009's superstars still need the
+  [import](#import-from-smackdown-vs-raw-2009).
 - **Screen shape:** **Auto** takes the shape of your screen or window, whatever it is, so there are no
   black bars. Or pick 16:9 (original), 16:10, 21:9, 32:9 or *Stretch to fill*.
   The whole game fills the screen: matches and entrances show more of the arena, nothing
@@ -287,6 +288,7 @@ If you don't see that message, save it yourself: **Options** > **Save Data Manag
 | What you see | What to do |
 |---|---|
 | "There is no SmackDown vs. RAW 2009 save data" | The save wasn't found: check step 1, then start Legends again. With the games side by side, both folders need to be in the same folder, and the SvR 2009 one needs `svr2009.exe` and `userdata` in it. |
+| "SmackDown vs. RAW 2009 Superstars have been unlocked", but they aren't in the roster | Before version 0.1.3, this happened when **Unlock everything** was on. Update, then import again. They come after Yokozuna, at the end of the legends. (The message is right when they're already imported.) |
 | "...does not contain a SmackDown vs. RAW 2009 Created Superstar" | The save has no created superstars in it. Create one in SvR 2009, save there, then start Legends again. |
 | "...data is corrupt" | The save was cut off or damaged when it was copied: copy it again. |
 | You made new creations in SvR 2009 since | Save in SvR 2009, then start Legends again: it picks up the newer save. Copied it by hand? Copy it again. |
