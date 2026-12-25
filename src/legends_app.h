@@ -18,6 +18,7 @@
 #include <memory>
 
 #include "fps_counter.h"
+#include "disc_version.h"
 #include "game_locator.h"
 #include "import_2009.h"
 #include "settings_menu.h"
@@ -364,6 +365,7 @@ class LegendsApp : public rex::ReXApp {
     svr::ModsInit(exe_dir / "mods", paths.config_path);
     if (paths.game_data_root.empty())
       paths.game_data_root = svr::LocateGameData(exe_dir);
+    svr::InstallDiscVersions();
     if (REXCVAR_GET(user_data_root).empty()) {
       std::error_code ec;
       std::filesystem::create_directories(exe_dir / "userdata", ec);

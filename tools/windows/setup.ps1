@@ -95,10 +95,16 @@ if (-not (Test-Path "$Root\sdk\bin\rexglue.exe")) {
 if (-not (Test-Path "$Root\assets\default.xex")) {
   Step "Extracting your disc image"
   if (-not $Iso) {
-    $Iso = (Get-ChildItem "$Root\iso\*.iso" -ErrorAction SilentlyContinue | Select-Object -First 1).FullName
+    # With both discs there, the USA one.
+    $Iso = (Get-ChildItem "$Root\iso\*.iso" -ErrorAction SilentlyContinue |
+            Sort-Object { $_.Name -notmatch "USA" }, Name | Select-Object -First 1).FullName
   }
   if (-not $Iso) { throw "Disc image not found: put your .iso in the iso\ folder or pass -Iso <path>" }
   Run python @("$Root\tools\xiso_extract.py", $Iso, "$Root\assets")
+}
+# The port is made from the USA disc's program; its hooks don't fit any other.
+if ((Get-FileHash "$Root\assets\default.xex" -Algorithm SHA1).Hash -ne "0120BBD2A40AF39D8A077366DCAF7EF6B1A93AAB") {
+  throw "assets\default.xex isn't the USA disc's. Building needs the USA disc: delete assets\ and run this again with -Iso <USA disc image>"
 }
 
 # --- 5. Codegen ----------------------------------------------------------------

@@ -3064,3 +3064,56 @@ index b94fe9e4..7199826a 100644
      immediate_drawer_ = OnCreateImmediateDrawer();
      if (immediate_drawer_) {
        SetupOverlays(/*presenter=*/nullptr, immediate_drawer_.get());
+diff --git a/include/rex/system/xex_module.h b/include/rex/system/xex_module.h
+index 2ba62d73..c8832820 100644
+--- a/include/rex/system/xex_module.h
++++ b/include/rex/system/xex_module.h
+@@ -160,6 +160,14 @@ class XexModule : public Module {
+   int ApplyPatch(XexModule* module);
+   bool Load(const std::string_view name, const std::string_view path, const void* xex_addr,
+             size_t xex_length);
++
++  // Called by Load() for a title once its image is unpacked into guest memory, before anything reads
++  // it (PE headers, imports, entry point). It may change the image and the XEX headers, e.g. to turn
++  // another release of the program into the one that was recompiled. False: the title isn't loaded.
++  using ImageFilter = bool (*)(std::vector<uint8_t>& xex_headers, uint8_t* image,
++                               uint32_t image_size);
++  static void SetImageFilter(ImageFilter filter);
++
+   bool LoadContinue();
+   bool Unload();
+ 
+diff --git a/src/system/xex_module.cpp b/src/system/xex_module.cpp
+index 07265164..0a3d25d7 100644
+--- a/src/system/xex_module.cpp
++++ b/src/system/xex_module.cpp
+@@ -863,6 +863,14 @@ void XexModule::ReadSecurityInfo() {
+   }
+ }
+ 
++namespace {
++XexModule::ImageFilter g_image_filter = nullptr;
++}  // namespace
++
++void XexModule::SetImageFilter(ImageFilter filter) {
++  g_image_filter = filter;
++}
++
+ bool XexModule::Load(const std::string_view name, const std::string_view path, const void* xex_addr,
+                      size_t xex_length) {
+   auto src_header = reinterpret_cast<const xex2_header*>(xex_addr);
+@@ -913,6 +921,14 @@ bool XexModule::Load(const std::string_view name, const std::string_view path, c
+     }
+   }
+ 
++  if (g_image_filter && !is_patch() && is_executable()) {
++    if (!g_image_filter(xex_header_mem_, data, xex_security_info()->image_size)) {
++      REXLOG_ERROR("XEX load failed: {} was turned down by the app's image filter", path_);
++      return false;
++    }
++    ReadSecurityInfo();  // the headers may have moved
++  }
++
+   // Note: caller will have to call LoadContinue once it's determined whether a
+   // patch file exists or not!
+   return true;

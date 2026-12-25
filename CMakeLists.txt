@@ -4,7 +4,7 @@
 
 cmake_minimum_required(VERSION 3.25)
 # The release version (shown in the in-game settings menu; package_release.ps1 uses it too).
-project(legends VERSION 0.1 LANGUAGES CXX)
+project(legends VERSION 0.1.1 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -18,6 +18,8 @@ set(LEGENDS_SOURCES
     src/gpu_wait.cpp
     src/movie_loader.cpp
     src/game_locator.cpp
+    src/disc_version.cpp
+    src/language.cpp
     src/input_script.cpp
     src/timer_resolution.cpp
     src/loading_hooks.cpp
@@ -76,6 +78,12 @@ endif()
 if(SVR_NATIVE_RENDERER)
     include(cmake/native_renderer.cmake)
     svr_add_native_renderer(legends)
+    # The Europe disc: what turns its program into the recompiled USA one (src/disc_version.cpp,
+    # tools/native/make_europe_patch.py). Without it, the build runs the USA disc only.
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/generated/native/europe_patch.cpp")
+        target_sources(legends PRIVATE generated/native/europe_patch.cpp)
+        target_compile_definitions(legends PRIVATE SVR_EUROPE_PATCH=1)
+    endif()
 endif()
 
 # Overlay fonts (Press Start 2P for the FPS counter, SIL OFL 1.1) next to the executable.

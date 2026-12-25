@@ -8,10 +8,10 @@ It's the same game you remember, with no roster changes or reworked gameplay: on
 run well on today's hardware. Mods are up to you ([Mods](#mods)).
 
 > **You need your own copy of the game.** It runs from a disc image (`.iso`) of your own Legends
-> of WrestleMania disc. None of the disc's files are in this project or its downloads, and it does not condone
+> of WrestleMania disc, USA or Europe. None of the disc's files are in this project or its downloads, and it does not condone
 > piracy: please buy the game.
 >
-> **Version 0.1, a first version.** It's tested on Windows; the Steam Deck and Linux use the same
+> **Version 0.1.1, still an early version.** It's tested on Windows; the Steam Deck and Linux use the same
 > setup as the SvR ports but aren't tested with this game yet. Run into a problem?
 > [Open an issue](https://github.com/nefariousjosiah/WWE-LEGENDS-RECOMP/issues) with `game.log` from
 > the game's folder, your graphics card and a screenshot.
@@ -74,8 +74,9 @@ are in the `userdata` folder: back it up to keep your progress and created legen
 save in **Options** > **Save Data Manager**: changed options are only kept that way.
 
 You need Windows 10 or 11 (64-bit), a graphics card with Direct3D 12 or Vulkan (AMD, NVIDIA or
-Intel, with a recent driver) and a disc image of the game (title ID `54510838`, media ID
-`23A6CE39`, about 7.8 GB).
+Intel, with a recent driver) and a disc image of the game, about 7.8 GB: the USA disc (title ID
+`54510838`, media ID `23A6CE39`) or the Europe one (the same title ID, media ID `59180D5B`). Both play
+the same, in any of the five languages.
 
 <details>
 <summary><b>Settings, controllers and keyboard</b></summary>
@@ -298,7 +299,8 @@ starting with *Import:* that says where it came from.
 | What happens | What to do |
 |---|---|
 | A window asks for a disc image | There's no `.iso` next to `legends.exe`: pick your disc image (it's remembered), or copy it into the game's folder. |
-| The game closes right after starting | Check that your disc image is Legends of WrestleMania for the Xbox 360, and complete. |
+| The game closes right after starting | With a Europe disc, get version 0.1.1 or later: 0.1 only ran the USA one. Otherwise check that your disc image is complete. |
+| It says it doesn't know this version of the game | Your disc image isn't the USA or the Europe disc of Legends of WrestleMania for the Xbox 360, or its game program was changed. |
 | Black screen, or the game closes | Update your graphics driver. Still happening: **F1** > *Graphics API* > the other one (or add `svr_graphics_api = "vulkan"` to `legends.toml`) and start again. |
 | It runs slowly | Get the latest version. **F1** > *CPU priority* > **High** helps on a busy or weak PC; on a weak graphics card, **F1** > *Resolution* > **720p** or **480p** (from the next start). |
 | The on-screen buttons are the wrong ones | **F1** > *Controls* > *Button prompts*: Auto follows what you played with last; pick **Xbox**, **PlayStation** or **Keyboard** to keep one (Steam Input can make a PlayStation controller look like an Xbox one). |
@@ -346,7 +348,11 @@ powershell -ExecutionPolicy Bypass -File tools\windows\setup.ps1 -Iso "D:\path\t
 `setup.ps1` installs the tools it needs (Git, CMake, Ninja, LLVM clang, Python, 7-Zip, Visual Studio
 2022 Build Tools), fetches the third-party sources at the pinned commits and applies this project's
 patches (`patches/`), builds the ReXGlue SDK, extracts your disc image to `assets/`, recompiles
-`default.xex` and builds the game.
+`default.xex` and builds the game. It needs the **USA** disc: that's the program the port is made from.
+
+For a build that also runs the Europe disc, make the conversion once, from both discs:
+[`make_europe_patch.py`](tools/native/make_europe_patch.py) says how. Without it, everything works with the
+USA disc only.
 
 The native renderer also needs your game's shaders, which can't be in this repository. The first
 time, `setup.ps1` builds a shader-dump version and tells you how to collect them: play the menus
@@ -371,7 +377,7 @@ translating the game while you play.
 
 | | |
 |---|---|
-| Original program | `default.xex`, title ID `54510838`, built 8 January 2009 with Xbox 360 SDK 2.0.7978 |
+| Original program | `default.xex` of the USA disc, title ID `54510838`, built 8 January 2009 with Xbox 360 SDK 2.0.7978 |
 | Recompiled functions | 26,309 |
 | PowerPC instructions translated | about 1.5 million |
 | C++ made from them | about 3.6 million lines in 96 files |
@@ -627,6 +633,29 @@ as they're drawn.
 <details>
 <summary><b>Hooks made for this game's own quirks</b></summary>
 
+#### The USA and the Europe disc
+
+The two discs have the same 398 files, byte for byte, except one: `default.xex`. The Europe one is the same
+game compiled again two days later, which moved its functions, texts and tables by up to a few KB.
+The recompiled code is full of the USA program's addresses, so with the Europe one it couldn't even find
+the function to start with.
+
+[`disc_version.cpp`](src/disc_version.cpp) gets the program right after the loader has unpacked it into
+memory, before anything reads it. If it's the Europe one, it's rearranged into the USA one: 1,022 pieces
+are copied to their USA places, 170,906 words (nearly all of them addresses) are adjusted, and 25,012 that exist only
+in the USA program are filled in. A CRC-32 before and after makes sure the result is the USA program to the
+last byte. From there on both discs run the same code, with the same hooks and the same saves.
+
+The one thing the two programs really do differently is a region number, 0 for the USA and 3 for Europe. It picks
+the legal screen and the languages on offer: English and French, or those and Italian, German and
+Spanish. [`language.cpp`](src/language.cpp) gives the Europe disc its number back, and both discs the longer
+list, since the text of all five languages is on both.
+
+The list of changes is made by [`make_europe_patch.py`](tools/native/make_europe_patch.py). It lines the two
+programs up instruction by instruction, ignoring the parts of each instruction that hold an address, and
+comes to 223 KB compressed. Like the recompiled code it's made from the game, so it isn't in this
+repository.
+
 #### Importing from SmackDown vs. Raw 2009
 
 The game can already read a SmackDown vs. Raw 2009 save: its `default.xex` names title `54510826` as an
@@ -674,6 +703,7 @@ the Steam Deck, which it recognises by Wine's `wine_get_version`.
 - **XMA audio** fixes in the decoder (`xma_context.cpp`).
 - A **music player** behind the console's playlist calls, so your own songs play in the game.
 - A place in the **virtual file system** where another device can be put in front of the disc (used by mods).
+- A place in the **program loader** where the app can change the unpacked program (used for the Europe disc).
 - **Keyboard and mouse** as a controller, with key combinations.
 
 </details>
@@ -701,6 +731,8 @@ the Steam Deck, which it recognises by Wine's `wine_get_version`.
 | [`src/updater.cpp`](src/updater.cpp) | The in-game updater |
 | [`src/graphics_api.h`](src/graphics_api.h) | Direct3D 12 or Vulkan |
 | [`src/game_locator.cpp`](src/game_locator.cpp) | Finds your disc image |
+| [`src/disc_version.cpp`](src/disc_version.cpp) | USA or Europe disc |
+| [`src/language.cpp`](src/language.cpp) | Region and languages |
 | [`src/input_script.cpp`](src/input_script.cpp) | Scripted input for tests |
 | [`src/native`](src/native) | The part of the renderer written for these games |
 | [`src/reblue`](src/reblue) | The renderer core, adapted from re:Blue |

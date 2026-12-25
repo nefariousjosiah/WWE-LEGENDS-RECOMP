@@ -24,6 +24,13 @@ if (-not (Select-String -Path "$BuildD3D12\CMakeCache.txt" -Pattern "^SVR_D3D12:
   throw "$BuildD3D12 is not a Direct3D 12 build"
 }
 
+# The Europe disc needs the conversion in both programs (tools\native\make_europe_patch.py).
+foreach ($b in $Build, $BuildD3D12) {
+  if (-not (Select-String -Path "$b\build.ninja" -Pattern "SVR_EUROPE_PATCH=1" -SimpleMatch -Quiet)) {
+    throw "$b was built without generated\native\europe_patch.cpp: it wouldn't run the Europe disc"
+  }
+}
+
 $Out = "$Root\dist\$Name-v$Version"
 if (Test-Path $Out) { Remove-Item $Out -Recurse -Force }
 New-Item -ItemType Directory -Force $Out, "$Out\licenses", "$Out\mods", "$Out\svr2009 save" | Out-Null
@@ -104,7 +111,7 @@ $Title - native PC version (Windows; Linux and Steam Deck through Proton)
 
 YOU NEED YOUR OWN COPY OF THE GAME. This download contains none of the files from the game disc
 and never downloads any: the game's data (models, textures, sound, video) is read from a disc
-image (.iso) of your own disc. It does not condone piracy.
+image (.iso) of your own disc, USA or Europe. It does not condone piracy.
 
 Windows
  1. Copy your .iso into this folder, next to $Id.exe.
