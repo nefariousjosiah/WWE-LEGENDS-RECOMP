@@ -13,9 +13,14 @@
 // still gets a frame every 1/60 s, and the loader gets most of each frame.
 
 #include <rex/cvar.h>
+#include <rex/hook.h>
 #include <rex/ppc.h>
+#include <rex/types.h>
 
 #include <algorithm>
+#include <chrono>
+
+#include "reblue/core/memory_helpers.h"
 
 REXCVAR_DEFINE_INT32(svr_load_slice_ms, 12, "Game",
                      "Milliseconds the loader may work per loading-screen frame (the game uses 1 for "
@@ -27,4 +32,27 @@ void SvrLoaderBudgetHook(PPCRegister &f13) {
   const int slice = REXCVAR_GET(svr_load_slice_ms);
   if (slice > 0)
     f13.f64 = std::max(f13.f64, double(slice));
+}
+
+// The budget counts from the last presented frame, not from when the loader gets the device back.
+// If the main thread's frame ends late, the budget is used up by then: the loader does one step and
+// hands the device over again. So in match loads (the ones the game gives a 1 ms budget) a turn
+// always lasts the slice, measured from the moment the loader got the device back.
+REX_EXTERN(__imp__sub_8235E9B8);
+REX_HOOK_RAW(sub_8235E9B8) {
+  using Clock = std::chrono::steady_clock;
+  using Ms = std::chrono::duration<double, std::milli>;
+  constexpr double kHandedOver = 0.3;  // ms: longer than this, the main thread took its frame
+  thread_local Clock::time_point turn{};
+
+  const int slice = REXCVAR_GET(svr_load_slice_ms);
+  const float budget = bd::mem::load<float>(ctx.r3.u32 + 196);
+  const auto before = Clock::now();
+  if (budget < float(slice) && Ms(before - turn).count() < double(slice))
+    return;
+  __imp__sub_8235E9B8(ctx, base);
+  const auto after = Clock::now();
+  if (Ms(after - before).count() > kHandedOver) {
+    turn = after;
+  }
 }

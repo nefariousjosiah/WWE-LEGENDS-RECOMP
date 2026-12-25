@@ -191,12 +191,12 @@ class SettingsMenuDialog : public rex::ui::ImGuiDialog {
          "60 fps uses the game's own 60 fps mode, so everything plays at the right speed. Takes "
          "effect from the next screen or match."},
         {"Screen shape",
-         {"16:9 (original)", "16:10", "21:9", "32:9",
+         {"Auto (fills your screen)", "16:9 (original)", "16:10", "21:9", "32:9",
           "Stretch to fill"},
-         "16:10 (Steam Deck, many laptops), 21:9 and 32:9 (ultrawide) fill the "
-         "whole screen. Matches, entrances and 3D scenes show more of the arena, nothing "
+         "Auto takes the shape of your screen or window, so there are no black bars. On wider and "
+         "taller screens matches, entrances and 3D scenes show more of the arena, nothing "
          "stretched; menu backgrounds reach the edges while text and panels keep their shape. "
-         "Stretch fills any screen by stretching the 16:9 picture."},
+         "16:9 is how the console looked. Stretch fills any screen by stretching the 16:9 picture."},
         {"Edge blur", {"Off (sharp)", "On (original)"},
          "The game's own anti-aliasing blurs every edge, and more so above 720p. Off keeps the "
          "picture sharp; On is how the console looked."},
@@ -266,14 +266,14 @@ class SettingsMenuDialog : public rex::ui::ImGuiDialog {
 
   static std::string Get(const char* name) { return rex::cvar::GetFlagByName(name); }
 
-  // bd_aspect_ratio for each Screen shape choice (gpu/settings.h AspectMode: 5 = auto, which SvR
-  // draws at 16:9; 2 = 16:10, 3 = 21:9, 4 = 32:9, 6 = stretch).
-  static constexpr int kShapeValues[] = {5, 2, 3, 4, 6};
+  // bd_aspect_ratio for each Screen shape choice (gpu/settings.h AspectMode: 5 = auto, the window's
+  // shape; 0 = 16:9, 2 = 16:10, 3 = 21:9, 4 = 32:9, 6 = stretch).
+  static constexpr int kShapeValues[] = {5, 0, 2, 3, 4, 6};
   static int ShapeRow(int value) {
     for (int i = 0; i < int(std::size(kShapeValues)); ++i)
       if (kShapeValues[i] == value)
         return i;
-    return 0;  // 0 (16:9) and 1 (4:3) both draw 16:9
+    return 1;  // 1 (4:3) draws 16:9
   }
 
   // svr_render_scale for each Resolution choice: a multiple of 720p, or a height (480, 1080).

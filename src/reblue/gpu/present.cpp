@@ -17,6 +17,7 @@
 
 #include <atomic>
 #include <chrono>
+#include <cmath>
 #include <mutex>
 #include <thread>
 
@@ -161,6 +162,16 @@ void RecordPresentPass(VideoState &s, GuestTexture *rt,
   i32 off_x = 0, off_y = 0;
   Output::ComputeFit(swap_w, swap_h, present_aspect, fit_w, fit_h, off_x,
                           off_y);
+#if defined(SVR_NATIVE_RENDERER)
+  // A frame of the window's own shape (within 1%) covers it to the last pixel: ComputeFit's sizes
+  // are multiples of 8, which leaves hairline bars in a window of any other size.
+  if (swap_w && swap_h &&
+      (present_aspect == 0.0 ||
+       std::fabs(present_aspect * swap_h / swap_w - 1.0) < 0.01)) {
+    fit_w = swap_w, fit_h = swap_h;
+    off_x = off_y = 0;
+  }
+#endif
   if (fit_w != swap_w || fit_h != swap_h) {
     s.command_list->clearColor(0, plume::RenderColor(0.0f, 0.0f, 0.0f, 1.0f));
   }

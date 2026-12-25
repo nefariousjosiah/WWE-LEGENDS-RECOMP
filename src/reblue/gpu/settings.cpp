@@ -144,7 +144,7 @@ REXCVAR_DEFINE_DOUBLE(bd_shadow_distance,
 REXCVAR_DEFINE_INT32(bd_aspect_ratio,
                      static_cast<i32>(bd::gpu::AspectMode::Auto), kCvarGroup,
                      "Output aspect ratio: 0 = 16:9, 1 = 4:3, 2 = 16:10, "
-                     "3 = 21:9, 4 = 32:9, 5 = match the display, 6 = fill the "
+                     "3 = 21:9, 4 = 32:9, 5 = match the window, 6 = fill the "
                      "display and stretch.")
     .range(0, static_cast<i32>(bd::gpu::AspectMode::Stretch));
 

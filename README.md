@@ -11,7 +11,7 @@ run well on today's hardware. Mods are up to you ([Mods](#mods)).
 > of WrestleMania disc, USA or Europe. None of the disc's files are in this project or its downloads, and it does not condone
 > piracy: please buy the game.
 >
-> **Version 0.1.1, still an early version.** It's tested on Windows; the Steam Deck and Linux use the same
+> **Version 0.1.2, still an early version.** It's tested on Windows; the Steam Deck and Linux use the same
 > setup as the SvR ports but aren't tested with this game yet. Run into a problem?
 > [Open an issue](https://github.com/nefariousjosiah/WWE-LEGENDS-RECOMP/issues) with `game.log` from
 > the game's folder, your graphics card and a screenshot.
@@ -32,8 +32,8 @@ run well on today's hardware. Mods are up to you ([Mods](#mods)).
 - **480p up to 8K:** Auto picks 1440p on 1080p and 1440p screens, 4K on 4K screens and 720p on the
   Steam Deck and built-in laptop graphics; 480p helps weak graphics cards. The console's edge blur
   and background blur (depth of field) are off for a sharp image; both are settings.
-- **Widescreen:** 16:10, 21:9 and 32:9 screen shapes fill the whole screen, menus
-  included, with nothing stretched.
+- **No black bars:** the game fills your screen or window whatever its shape (16:10, 21:9, 32:9 and
+  anything between), menus included, with nothing stretched.
 - **Faster loading:** loading screens move quicker (the console paced its loading to the screen).
 - **Import SmackDown vs. Raw 2009** ([Import](#import-from-smackdown-vs-raw-2009)): the main menu's
   own option works, with a save from the SvR 2009 PC port or an Xbox 360.
@@ -91,7 +91,8 @@ the same, in any of the five languages.
 - **Unlock everything:** every legend, attire, arena and match type is available, as if earned.
   Best treated as permanent: switching it off brings back your own progress, but rewards you earn
   while it's on may not be saved.
-- **Screen shape:** 16:10 (Steam Deck, many laptops), 21:9 and 32:9 (ultrawide).
+- **Screen shape:** **Auto** takes the shape of your screen or window, whatever it is, so there are no
+  black bars. Or pick 16:9 (original), 16:10, 21:9, 32:9 or *Stretch to fill*.
   The whole game fills the screen: matches and entrances show more of the arena, nothing
   stretched; menu backgrounds reach the edges while text and panels keep their shape.
 - **Controls:** **Button prompts** (Auto shows the buttons of what you played with last; or always
@@ -148,8 +149,8 @@ The Windows release runs through Proton, Steam's compatibility layer: 720p at 60
 - **The first start** takes a little longer while Proton sets itself up.
 - **Settings:** press **View + Menu** together. To use a back button instead: the game's
   *Controller settings* > *Edit Layout* > *Back Grip Buttons* > **L4** > *Keyboard* > **F1**.
-- **Black bars:** the game is 16:9 and the Deck's screen 16:10; *Screen shape* > *16:10* in the
-  settings menu fills it without stretching, *Stretch to fill* by stretching.
+- **Black bars:** set *Screen shape* to *Auto* in the settings menu: it fills the Deck's 16:10 screen
+  without stretching.
 - **Quit** with the Steam button > *Exit game*. You can rename the shortcut (*WWE Legends of
   WrestleMania*) and set its artwork in its properties.
 
@@ -549,7 +550,8 @@ void SvrLoaderBudgetHook(PPCRegister &f13) {
 }
 ```
 
-The loading screen still gets a frame every 1/60 of a second, and the loader gets most of the rest.
+The budget counts from the last frame shown, so a frame that ends late leaves the loader nothing. A second
+hook, on `sub_8235E9B8` itself, counts the 12 ms from the moment the loader gets the device back.
 
 Movies have the opposite problem. The movie player's background loader (`sub_82654A40`) refills its buffer in
 128 KB turns as fast as the disk allows, which kept a core busy.
@@ -625,7 +627,9 @@ worker for each draw cost more than it saved.
 
 **Wide and tall screens** ([`widescreen.cpp`](src/widescreen.cpp)). A hook in the camera setup changes the
 aspect ratio, and on screens taller than 16:9 the field of view too, so you see more of the arena
-instead of a stretched picture. The 2D (menus, health bars) is fitted separately, by moving its vertices
+instead of a stretched picture. **Auto** uses the window's own shape: `svr::WindowSize` gets its size once a
+frame, and takes a new shape when the size has been still for a quarter of a second, since every new shape needs
+new render targets. The 2D (menus, health bars) is fitted separately, by moving its vertices
 as they're drawn.
 
 </details>

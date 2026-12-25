@@ -126,8 +126,7 @@ double Output::ConfiguredAspect() {
 #endif
   case AspectMode::Auto:
 #if defined(SVR_NATIVE_RENDERER)
-    // SvR always draws 16:9 (Blue Dragon could match the window): auto keeps that shape, with
-    // bars on other screens (40 px top and bottom on the Steam Deck's 16:10). Stretch fills.
+    // The window's shape too is made with shaped targets (src/widescreen.cpp).
     return 16.0 / 9.0;
 #endif
   case AspectMode::Stretch:

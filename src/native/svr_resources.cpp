@@ -37,6 +37,7 @@ bool SvrDisplaySize(uint32_t &w, uint32_t &h);
 bool SvrOnSteamDeck();
 // src/widescreen.cpp.
 namespace svr {
+void WindowSize(uint32_t width, uint32_t height);
 float WideFactor();
 float TallFactor();
 }  // namespace svr
@@ -522,6 +523,7 @@ void SvrOnFrame() {
   SvrWatchdogHeartbeat();
   const u64 frame = g_frame.fetch_add(1, std::memory_order_relaxed);
   // The next frame's shape (src/widescreen.cpp), fixed for the whole frame.
+  svr::WindowSize(Video::OutputWidth(), Video::OutputHeight());
   const float wide = svr::WideFactor(), tall = svr::TallFactor();
   if (wide != g_frame_wide.load(std::memory_order_relaxed) ||
       tall != g_frame_tall.load(std::memory_order_relaxed))
