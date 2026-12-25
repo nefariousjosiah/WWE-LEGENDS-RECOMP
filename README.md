@@ -255,6 +255,15 @@ the newest. Your SvR 2009 save is only copied, never changed.
 4. The game says *"SmackDown vs. RAW 2009 Superstars have been added"* and *"Superstars Tier has been
    added to Legend Killer Mode"*. That's it: they're in.
 
+In the roster they come after the legends: Batista is right after Yokozuna. Here's John Cena, imported
+from SvR 2009, against Andre the Giant:
+
+<p align="center">
+  <img src="docs/import/match.jpg" width="99%" alt="John Cena, imported from SvR 2009, in the ring with Andre the Giant">
+  <img src="docs/import/roster.jpg" width="49%" alt="John Cena on the select screen">
+  <img src="docs/import/entrance.jpg" width="49%" alt="John Cena's entrance at WrestleMania IX">
+</p>
+
 ### 3. Import your created superstars
 
 1. In the same menu, choose **SmackDown vs. RAW 2009 Created Superstar**, then **OK**.
@@ -266,8 +275,10 @@ the newest. Your SvR 2009 save is only copied, never changed.
 
 ### 4. Save
 
-Go to **Options** > **Save Data Manager** > **Save**. The import isn't kept if you quit without
-saving.
+Go back to the main menu. The game saves the import by itself as you leave the Import menu: wait for
+*"Saving Content"* to finish. Don't quit from inside the Import menu, or the import isn't kept.
+
+If you don't see that message, save it yourself: **Options** > **Save Data Manager** > **Save**.
 
 ### If something's not right
 
