@@ -212,15 +212,75 @@ On the Steam Deck, extract the mod in Desktop Mode, then go back to Game Mode.
 
 ## Import from SmackDown vs. Raw 2009
 
-The main menu's **Import SmackDown vs. Raw 2009** adds SvR 2009's superstars to the roster (and to
-Legend Killer mode), and brings over your own created superstars. It needs a SvR 2009 save:
+The main menu's **Import** brings wrestlers over from a SmackDown vs. Raw 2009 save. It has two parts,
+and you can use either one or both:
 
-- **From the [SvR 2009 PC port](https://github.com/nefariousjosiah/WWE-SVR2009-RECOMP):** if its
-  folder is next to this game's folder, its save is found by itself. Otherwise copy its `userdata`
-  folder into **`svr2009 save`**, next to `legends.exe`.
-- **From an Xbox 360:** copy the save file (`SaveData.dat`) into **`svr2009 save`**.
+| In the Import menu | What you get |
+|---|---|
+| **SmackDown vs. RAW 2009 Superstar** | SvR 2009's superstars join the roster. Legend Killer mode gets a tier of them, and the Hall of Fame its dream matches. |
+| **SmackDown vs. RAW 2009 Created Superstar** | Your own created superstars from SvR 2009, up to 10 at a time. Each takes one of your created legend slots. Created Divas can't be imported: the game doesn't allow it. |
 
-Then start the game and choose Import. Your SvR 2009 save is only copied, never changed.
+<p align="center">
+  <img src="docs/import/main-menu.jpg" width="49%" alt="Import at the bottom of the main menu">
+  <img src="docs/import/import-menu.jpg" width="49%" alt="The Import menu: Superstar and Created Superstar">
+</p>
+
+### 1. Give the game a SvR 2009 save
+
+**You play the [SvR 2009 PC port](https://github.com/nefariousjosiah/WWE-SVR2009-RECOMP)** (and have
+saved in it at least once). Do one of these:
+
+- **Keep the two games side by side,** and there's nothing to copy. The save is found by itself:
+
+  ```
+  C:\Games\SVR2009-NATIVE\svr2009.exe
+  C:\Games\LEGENDS-NATIVE\legends.exe
+  ```
+
+- **Or copy the save:** copy the `userdata` folder from your SvR 2009 folder into the
+  **`svr2009 save`** folder next to `legends.exe`.
+
+**You have a save from an Xbox 360.** Copy it to a USB stick on the console, then copy the save file
+into **`svr2009 save`**. On the stick it's named `SaveData.dat`, in a folder named `54510826` (SvR
+2009's number) inside `Content`.
+
+Then **start Legends again**: it looks for the save when it starts. If there's more than one, it uses
+the newest. Your SvR 2009 save is only copied, never changed.
+
+### 2. Import the SvR 2009 superstars
+
+1. When the game asks about a storage device at the start, choose **Yes**.
+2. In the main menu, press **Up** once to get to **Import**, and select it.
+3. Choose **SmackDown vs. RAW 2009 Superstar**, then **OK**.
+4. The game says *"SmackDown vs. RAW 2009 Superstars have been added"* and *"Superstars Tier has been
+   added to Legend Killer Mode"*. That's it: they're in.
+
+### 3. Import your created superstars
+
+1. In the same menu, choose **SmackDown vs. RAW 2009 Created Superstar**, then **OK**.
+2. On the left are your SvR 2009 creations: choose one.
+3. On the right are your slots in this game: choose an empty one. A slot in use is replaced (the game
+   asks first).
+4. To bring another, choose **Import** and repeat. When you have them all, choose **Finalize**.
+5. *"Is it OK to begin importing data?"*: choose **Yes** (the game starts on *No*).
+
+### 4. Save
+
+Go to **Options** > **Save Data Manager** > **Save**. The import isn't kept if you quit without
+saving.
+
+### If something's not right
+
+| What you see | What to do |
+|---|---|
+| "There is no SmackDown vs. RAW 2009 save data" | The save wasn't found: check step 1, then start Legends again. With the games side by side, both folders need to be in the same folder, and the SvR 2009 one needs `svr2009.exe` and `userdata` in it. |
+| "...does not contain a SmackDown vs. RAW 2009 Created Superstar" | The save has no created superstars in it. Create one in SvR 2009, save there, then start Legends again. |
+| "...data is corrupt" | The save was cut off or damaged when it was copied: copy it again. |
+| You made new creations in SvR 2009 since | Save in SvR 2009, then start Legends again: it picks up the newer save. Copied it by hand? Copy it again. |
+| A creation's small photo is scrambled | The SvR 2009 PC port saved it that way (a known problem there). |
+
+The first time the game picks up a save, and whenever it picks up a newer one, `game.log` gets a line
+starting with *Import:* that says where it came from.
 
 ## Troubleshooting
 
