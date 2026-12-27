@@ -11,7 +11,7 @@ run well on today's hardware. Mods are up to you ([Mods](#mods)).
 > of WrestleMania disc, USA or Europe. None of the disc's files are in this project or its downloads, and it does not condone
 > piracy: please buy the game.
 >
-> **Version 0.1.3, still an early version.** It's tested on Windows; the Steam Deck and Linux use the same
+> **Version 0.1.4, still an early version.** It's tested on Windows; the Steam Deck and Linux use the same
 > setup as the SvR ports but aren't tested with this game yet. Run into a problem?
 > [Open an issue](https://github.com/nefariousjosiah/WWE-LEGENDS-RECOMP/issues) with `game.log` from
 > the game's folder, your graphics card and a screenshot.
@@ -305,6 +305,7 @@ starting with *Import:* that says where it came from.
 | The game closes right after starting | With a Europe disc, get version 0.1.1 or later: 0.1 only ran the USA one. Otherwise check that your disc image is complete. |
 | It says it doesn't know this version of the game | Your disc image isn't the USA or the Europe disc of Legends of WrestleMania for the Xbox 360, or its game program was changed. |
 | Black screen, or the game closes | Update your graphics driver. Still happening: **F1** > *Graphics API* > the other one (or add `svr_graphics_api = "vulkan"` to `legends.toml`) and start again. |
+| The camera shakes for a few seconds during an entrance | Update to 0.1.4 or later. It happened when the camera cut to the wrestler already waiting in the ring. |
 | It runs slowly | Get the latest version. **F1** > *CPU priority* > **High** helps on a busy or weak PC; on a weak graphics card, **F1** > *Resolution* > **720p** or **480p** (from the next start). |
 | The on-screen buttons are the wrong ones | **F1** > *Controls* > *Button prompts*: Auto follows what you played with last; pick **Xbox**, **PlayStation** or **Keyboard** to keep one (Steam Input can make a PlayStation controller look like an Xbox one). |
 | Playing alone, the game says player 2 is disconnected | **F1** > *Controls* > *Controllers* > **All on player 1**. |
@@ -496,6 +497,22 @@ void SvrSetFrameRateHook(PPCRegister& r3) {   // shortened
 ```
 
 The "drop to 30" function is skipped the same way, so the game's own code works out the right time steps.
+
+One camera needed help on top of that. Now and then an entrance cuts to the opponent waiting in the ring,
+and the game restarts that shot's camera track in every single frame, then moves it to the current time
+(`sub_823AF370`). The camera positions are stored 30 times a second, so at 60 fps every other frame landed
+between two of them, found nothing to read and showed the very first position of the shot. The picture
+jumped back and forth 60 times a second. [`cutaway_camera.cpp`](src/cutaway_camera.cpp) reads the position
+before the current time first, so the camera is always where it should be:
+
+```cpp
+REX_HOOK_RAW(sub_82213BB8) {   // the camera's key reader, shortened
+  const float time = LoadFloat(base, camera + kTime);
+  if (g_moving_track && time >= 2.0f && time != g_next_time)
+    PlaceOnKeyBefore(ctx, base, camera, int(time));
+  __imp__sub_82213BB8(ctx, base);
+}
+```
 
 </details>
 
@@ -721,6 +738,7 @@ the Steam Deck, which it recognises by Wine's `wine_get_version`.
 |---|---|
 | [`src/gpu_wait.cpp`](src/gpu_wait.cpp) | The game's wait for the GPU |
 | [`src/fps_hooks.cpp`](src/fps_hooks.cpp) | 60 fps, captions, frame counter |
+| [`src/cutaway_camera.cpp`](src/cutaway_camera.cpp) | The camera when an entrance cuts to the opponent |
 | [`src/loading_hooks.cpp`](src/loading_hooks.cpp) | Loading speed |
 | [`src/movie_loader.cpp`](src/movie_loader.cpp) | The movie player's loader |
 | [`src/timer_resolution.cpp`](src/timer_resolution.cpp) | 1 ms Windows timers |

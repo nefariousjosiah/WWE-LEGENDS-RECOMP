@@ -4,7 +4,7 @@
 
 cmake_minimum_required(VERSION 3.25)
 # The release version (shown in the in-game settings menu; package_release.ps1 uses it too).
-project(legends VERSION 0.1.3 LANGUAGES CXX)
+project(legends VERSION 0.1.4 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -15,6 +15,7 @@ include(generated/rexglue.cmake)
 set(LEGENDS_SOURCES
     src/main.cpp
     src/fps_hooks.cpp
+    src/cutaway_camera.cpp
     src/gpu_wait.cpp
     src/movie_loader.cpp
     src/game_locator.cpp
