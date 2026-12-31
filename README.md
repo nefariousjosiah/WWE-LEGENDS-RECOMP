@@ -11,7 +11,7 @@ run well on today's hardware. Mods are up to you ([Mods](#mods)).
 > of WrestleMania disc, USA or Europe. None of the disc's files are in this project or its downloads, and it does not condone
 > piracy: please buy the game.
 >
-> **Version 0.1.4, still an early version.** It's tested on Windows; the Steam Deck and Linux use the same
+> **Version 0.1.5, still an early version.** It's tested on Windows; the Steam Deck and Linux use the same
 > setup as the SvR ports but aren't tested with this game yet. Run into a problem?
 > [Open an issue](https://github.com/nefariousjosiah/WWE-LEGENDS-RECOMP/issues) with `game.log` from
 > the game's folder, your graphics card and a screenshot.
@@ -84,8 +84,14 @@ the same, in any of the five languages.
 - **The settings menu:** **Mods**, resolution (Auto, 480p, 720p, 1080p, 1440p, 4K, 8K), graphics API (Auto,
   Direct3D 12, Vulkan), fullscreen or window, 60 or 30 fps, **Screen shape**, **Edge blur**,
   **Background blur**, FPS counter, sound, **Language**, **Unlock everything**, **Intros**, **Controls** (button
-  prompts, keyboard, controllers, keys and mouse), CPU priority and updates. Saved in
+  prompts, keyboard, controllers, keys and mouse), CPU priority, updates and **Exit game**. Saved in
   `legends.toml`.
+- **Exit game:** at the bottom of the settings menu. Hold A, Enter or the left mouse button for a
+  second and a half and the game closes; a short press does nothing, so you can't quit by accident. If
+  the game is saving at that moment, the save is finished first.
+
+  <img src="docs/exit-game.png" width="440" alt="Exit game in the settings menu, half way through the hold">
+
 - **Language:** the game's text and menus in English, Español, Français, Deutsch or Italiano (the
   commentary is English only). Pick one and press A twice to restart straight into it.
 - **Unlock everything:** every legend, attire, arena and match type is available, as if earned.
